@@ -259,10 +259,13 @@ class AbstractIDMPlanner(AbstractPlanner, ABC):
         ego_idm_state = IDMAgentState(progress=ego_progress, velocity=ego_state.dynamic_car_state.center_velocity_2d.x)
         vehicle_parameters = ego_state.car_footprint.vehicle_parameters
 
-        # Initialize planned trajectory with current state
+        # Use the physical ego pose for trajectory[0], not the centerline projection from
+        # _idm_state_to_ego_state. The visualization aligns the planned polyline to the ego's
+        # rear-axle heading by rotating all points by (ego_heading - first_waypoint_heading).
+        # If trajectory[0] is on the centerline, its heading differs from the ego's heading
+        # during lane changes, causing the entire planned trajectory to rotate off-road.
         current_time_point = ego_state.time_point
-        projected_ego_state = self._idm_state_to_ego_state(ego_idm_state, current_time_point, vehicle_parameters)
-        planned_trajectory: List[EgoState] = [projected_ego_state]
+        planned_trajectory: List[EgoState] = [ego_state]
 
         # Propagate planned trajectory for set number of samples
         for _ in range(self._planned_trajectory_samples):

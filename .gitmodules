@@ -1,0 +1,8 @@
+[submodule "third_party/interPlan"]
+	path = third_party/interPlan
+	url = git@github.com:zcxgi/interPlan.git
+	branch = main
+[submodule "third_party/tuplan_garage"]
+	path = third_party/tuplan_garage
+	url = git@github.com:zcxgi/tuplan_garage.git
+	branch = main

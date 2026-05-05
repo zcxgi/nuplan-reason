@@ -19,6 +19,8 @@ from nuplan.planning.simulation.main_callback.abstract_main_callback import Abst
 
 logger = logging.getLogger(__name__)
 
+SCENARIO_METRICS_DIR = "scenario_metrics"
+
 
 class MetricFileCallback(AbstractMainCallback):
     """Callback to handle metric files at the end of process."""
@@ -68,10 +70,28 @@ class MetricFileCallback(AbstractMainCallback):
                 if self._delete_scenario_metric_files:
                     delete_file(scenario_metric_file)
 
+        # Timestamp shared by all per-batch scenario_metrics files in this run.
+        timestamp = time.strftime("%Y.%m.%d.%H.%M.%S")
+
+        # Prepare scenario_metrics output dir (sibling of metric_file_output_path).
+        if not is_s3_path(self._metric_file_output_path):
+            scenario_metrics_path = self._metric_file_output_path.parent / SCENARIO_METRICS_DIR
+            scenario_metrics_path.mkdir(exist_ok=True, parents=True)
+        else:
+            scenario_metrics_path = None
+
         for metric_statistics_name, dataframe in metrics.items():
-            save_path = self._metric_file_output_path / (metric_statistics_name + '.parquet')
             concat_pandas = pandas.concat([*dataframe], ignore_index=True)
+
+            # Existing behaviour: overwrite the single parquet in metrics/.
+            save_path = self._metric_file_output_path / (metric_statistics_name + '.parquet')
             concat_pandas.to_parquet(safe_path_to_string(save_path))
+
+            # New behaviour: also write a timestamped copy to scenario_metrics/ so
+            # that data from every batch accumulates rather than being overwritten.
+            if scenario_metrics_path is not None:
+                batch_save_path = scenario_metrics_path / f"{metric_statistics_name}_{timestamp}.parquet"
+                concat_pandas.to_parquet(safe_path_to_string(batch_save_path))
 
         end_time = time.perf_counter()
         elapsed_time_s = end_time - start_time

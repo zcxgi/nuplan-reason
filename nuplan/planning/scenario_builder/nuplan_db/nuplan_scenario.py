@@ -236,10 +236,16 @@ class NuPlanScenario(AbstractScenario):
         )
 
     def get_route_roadblock_ids(self) -> List[str]:
-        """Inherited, see superclass."""
-        roadblock_ids = get_roadblock_ids_for_lidarpc_token_from_db(self._log_file, self._initial_lidar_token)
-        assert roadblock_ids is not None, "Unable to find Roadblock ids for current scenario"
-        return cast(List[str], roadblock_ids)
+        """Inherited, see superclass.
+
+        Uses the trajectory-based route computation (_route_roadblock_ids) rather than the
+        DB-stored scene.roadblock_ids. The scene.roadblock_ids covers the full 20-second scene
+        window and can be completely wrong for scenarios that start partway through a scene —
+        the ego may be 100+ meters from every roadblock in the stored route.
+        The trajectory-based approach derives roadblocks from the actual driven path during
+        this scenario's extraction window, so it is always consistent with the ego's position.
+        """
+        return self._route_roadblock_ids
 
     def get_expert_goal_state(self) -> StateSE2:
         """Inherited, see superclass."""

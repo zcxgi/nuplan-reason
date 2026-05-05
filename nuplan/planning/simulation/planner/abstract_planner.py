@@ -56,6 +56,7 @@ class AbstractPlanner(abc.ABC):
         """
         instance: AbstractPlanner = super().__new__(cls)
         instance._compute_trajectory_runtimes = []
+        instance._step_reasoning: List[str] = []
         return instance
 
     @abstractmethod
@@ -99,6 +100,7 @@ class AbstractPlanner(abc.ABC):
         :return: Trajectories representing the predicted ego's position in future for every input iteration
             In case consume_batched_inputs is False, return only a single trajectory in a list.
         """
+        self._step_reasoning = []
         start_time = time.perf_counter()
         # If it raises an exception, catch to record the time then re-raise it.
         try:
@@ -121,3 +123,11 @@ class AbstractPlanner(abc.ABC):
         if clear_stats:
             self._compute_trajectory_runtimes: List[float] = []
         return report
+
+    def get_last_step_reasoning(self) -> str:
+        """
+        Return logic/reasoning strings from the last compute_planner_trajectory step.
+        Subclasses may append to self._step_reasoning during compute_planner_trajectory.
+        Used by callbacks (e.g. synthetic demonstration) to populate demonstration content.
+        """
+        return " ".join(self._step_reasoning)

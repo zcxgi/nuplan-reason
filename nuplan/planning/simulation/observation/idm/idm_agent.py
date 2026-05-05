@@ -13,6 +13,7 @@ from nuplan.common.actor_state.scene_object import SceneObjectMetadata
 from nuplan.common.actor_state.state_representation import ProgressStateSE2, StateSE2, StateVector2D, TimePoint
 from nuplan.common.actor_state.tracked_objects_types import TrackedObjectType
 from nuplan.common.actor_state.waypoint import Waypoint
+from nuplan.common.geometry.compute import principal_value
 from nuplan.common.maps.abstract_map_objects import LaneGraphEdgeMapObject
 from nuplan.common.maps.maps_datatypes import TrafficLightStatusType
 from nuplan.planning.simulation.observation.idm.idm_policy import IDMPolicy
@@ -193,7 +194,7 @@ class IDMAgent:
     def plan_route(self, traffic_light_status: Dict[TrafficLightStatusType, List[str]]) -> None:
         """
         The planning logic for the agent.
-            - Prefers going straight. Selects edge with the lowest curvature.
+            - Prefers continuing in the agent's current heading direction.
             - Looks to add a segment to the route if:
                 - the progress to go is less than the agent's desired velocity multiplied by the desired headway time
                   plus the minimum path length
@@ -219,9 +220,15 @@ class IDMAgent:
 
             if not selected_outgoing_edges:
                 break
-            # Select edge with the lowest curvature (prefer going straight)
-            curvatures = [abs(edge.baseline_path.get_curvature_at_arc_length(0.0)) for edge in selected_outgoing_edges]
-            idx = np.argmin(curvatures)
+            # Select edge whose start heading best matches the agent's current heading.
+            # This preserves the agent's logged direction of travel (e.g. turning, merging)
+            # rather than always preferring the geometrically straight path.
+            current_heading = self.to_se2().heading
+            heading_diffs = [
+                abs(float(principal_value(edge.baseline_path.discrete_path[0].heading - current_heading)))
+                for edge in selected_outgoing_edges
+            ]
+            idx = np.argmin(heading_diffs)
             new_segment = selected_outgoing_edges[idx]
 
             self._route.append(new_segment)

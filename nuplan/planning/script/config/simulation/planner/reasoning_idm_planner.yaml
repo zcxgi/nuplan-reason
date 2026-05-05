@@ -1,0 +1,11 @@
+reasoning_idm_planner:
+  _target_: nuplan.planning.simulation.planner.reasoning_idm_planner.ReasoningIDMPlanner
+  _convert_: 'all'
+  target_velocity: 10             # Desired velocity in free traffic [m/s]
+  min_gap_to_lead_agent: 1.0      # Minimum relative distance to lead vehicle [m]
+  headway_time: 1.5               # Desired time headway. The minimum possible time to the vehicle in front [s]
+  accel_max: 1.0                  # Maximum acceleration [m/s^2]
+  decel_max: 3.0                  # Maximum deceleration (positive value) [m/s^2]
+  planned_trajectory_samples: 10  # Match q7 format: 10 waypoints over 5 seconds
+  planned_trajectory_sample_interval: 0.5  # [s] 0.5s intervals matching q7 format
+  occupancy_map_radius: 40        # [m] Range around ego for object detection

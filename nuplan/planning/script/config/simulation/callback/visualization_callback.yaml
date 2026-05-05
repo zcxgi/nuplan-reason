@@ -1,0 +1,20 @@
+visualization_callback:
+  _target_: nuplan.planning.simulation.callback.visualization_callback.VisualizationCallback
+  _convert_: 'all'
+
+  # When output_directory is passed by the builder, visualizations are saved under
+  # output_directory/demonstration_dir/planner/type/log/scenario_name/ (alongside reasoning demonstrations)
+  demonstration_dir: 'reasoning_demonstrations'
+
+  renderer:
+    _target_: nuplan.planning.simulation.visualization.simple_matplotlib_visualization.SimpleMatplotlibVisualization
+    output_dir: '${output_dir}/visualization'  # Where to save visualization frames
+    figure_size: [20, 16]  # Figure size in inches (width, height)
+    save_every_n_steps: 1  # Save visualization every N simulation steps (1 = every step)
+    show_plot: false  # Set to true to display plots interactively (will slow down simulation)
+    map_radius: 40.0  # Radius (m) around ego for rendering map layers
+    # IDM planners snap the first trajectory sample to the lane centerline; open-loop ego follows the log.
+    # When true, the BEV polyline is rigidly aligned so its start matches the simulated ego rear axle.
+    align_planned_trajectory_to_ego: true
+    render_video: true  # Create MP4 video from frames after simulation ends
+    video_fps: 10.0  # Frames per second for output video

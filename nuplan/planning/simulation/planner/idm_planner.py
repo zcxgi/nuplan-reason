@@ -112,17 +112,20 @@ class IDMPlanner(AbstractIDMPlanner):
         starting_edge = None
         closest_distance = math.inf
 
-        # Check for edges in about first and second roadblocks
-        for edge in self._route_roadblocks[0].interior_edges + self._route_roadblocks[1].interior_edges:
-            if edge.contains_point(ego_state.center):
-                starting_edge = edge
-                break
+        # Search ALL route roadblocks (not just the first two) so that scenarios whose ego
+        # starts partway through the route (e.g. scene.roadblock_ids covers a window that
+        # begins before the scenario token) still find the correct containing edge.
+        for block in self._route_roadblocks:
+            if block is None:
+                continue
+            for edge in block.interior_edges:
+                if edge.contains_point(ego_state.center):
+                    return edge  # exact containment — best possible match
 
-            # In case the ego does not start on a road block
-            distance = edge.polygon.distance(ego_state.car_footprint.geometry)
-            if distance < closest_distance:
-                starting_edge = edge
-                closest_distance = distance
+                distance = edge.polygon.distance(ego_state.car_footprint.geometry)
+                if distance < closest_distance:
+                    starting_edge = edge
+                    closest_distance = distance
 
         assert starting_edge, "Starting edge for IDM path planning could not be found!"
         return starting_edge
@@ -145,9 +148,14 @@ class IDMPlanner(AbstractIDMPlanner):
 
         starting_edge = self._get_starting_edge(ego_state)
         graph_search = BreadthFirstSearch(starting_edge, self._candidate_lane_edge_ids)
-        # Target depth needs to be offset by one if the starting edge belongs to the second roadblock in the list
-        offset = 1 if starting_edge.get_roadblock_id() == self._route_roadblocks[1].id else 0
-        route_plan, path_found = graph_search.search(self._route_roadblocks[-1], len(self._route_roadblocks[offset:]))
+        # Compute depth as the number of remaining roadblocks from the starting edge's roadblock.
+        # Since _get_starting_edge now searches all roadblocks (not just first two), find the
+        # actual index of the starting roadblock so BFS knows how deep to search.
+        start_rb_id = starting_edge.get_roadblock_id()
+        start_idx = next(
+            (i for i, rb in enumerate(self._route_roadblocks) if rb is not None and rb.id == start_rb_id), 0
+        )
+        route_plan, path_found = graph_search.search(self._route_roadblocks[-1], len(self._route_roadblocks[start_idx:]))
 
         if not path_found:
             logger.warning(

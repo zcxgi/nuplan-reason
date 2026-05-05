@@ -1,0 +1,6 @@
+reasoning_demonstration_callback_detailed:
+  _target_: nuplan.planning.simulation.callback.reasoning_demonstration_callback.ReasoningDemonstrationCallback
+  _convert_: 'all'
+
+  demonstration_dir: 'reasoning_demonstrations'
+  reasoning_mode: 'detailed'

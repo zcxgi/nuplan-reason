@@ -9,9 +9,11 @@ from omegaconf import DictConfig
 from nuplan.planning.script.builders.utils.utils_type import is_target_type, validate_type
 from nuplan.planning.simulation.callback.abstract_callback import AbstractCallback
 from nuplan.planning.simulation.callback.metric_callback import MetricCallback
+from nuplan.planning.simulation.callback.reasoning_demonstration_callback import ReasoningDemonstrationCallback
 from nuplan.planning.simulation.callback.serialization_callback import SerializationCallback
 from nuplan.planning.simulation.callback.simulation_log_callback import SimulationLogCallback
 from nuplan.planning.simulation.callback.timing_callback import TimingCallback
+from nuplan.planning.simulation.callback.visualization_callback import VisualizationCallback
 from nuplan.planning.utils.multithreading.worker_parallel import SingleMachineParallelExecutor
 from nuplan.planning.utils.multithreading.worker_pool import WorkerPool, WorkerResources
 from nuplan.planning.utils.multithreading.worker_sequential import Sequential
@@ -54,6 +56,13 @@ def build_simulation_callbacks(
     for config in cfg.callback.values():
         if is_target_type(config, SerializationCallback):
             callback: SerializationCallback = instantiate(config, output_directory=output_dir)
+        elif is_target_type(config, ReasoningDemonstrationCallback):
+            callback: ReasoningDemonstrationCallback = instantiate(config, output_directory=output_dir, worker_pool=worker)
+        elif is_target_type(config, VisualizationCallback):
+            demonstration_dir = config.get("demonstration_dir", "reasoning_demonstrations")
+            callback: VisualizationCallback = instantiate(
+                config, output_directory=output_dir, demonstration_dir=demonstration_dir
+            )
         elif is_target_type(config, TimingCallback):
             tensorboard = torch.utils.tensorboard.SummaryWriter(log_dir=output_dir)
             callback = instantiate(config, writer=tensorboard)
