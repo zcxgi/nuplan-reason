@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 _target_: nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_builder.NuPlanScenarioBuilder
 _convert_: 'all'
 

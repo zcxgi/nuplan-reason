@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 import pathlib
 from typing import Optional, Union
 

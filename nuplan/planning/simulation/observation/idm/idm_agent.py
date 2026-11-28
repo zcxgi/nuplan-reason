@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 from collections import deque
 from dataclasses import dataclass
 from typing import Deque, Dict, List, Optional

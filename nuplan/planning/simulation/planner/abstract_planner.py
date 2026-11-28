@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 from __future__ import annotations
 
 import abc

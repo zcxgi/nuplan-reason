@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 --find-links https://download.pytorch.org/whl/torch_stable.html
 --find-links https://data.pyg.org/whl/torch-1.9.0+cu111.html
 future==0.18.1

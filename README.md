@@ -1,46 +1,42 @@
 # Neuro-Symbolic Drive: Rule-Grounded Faithful Reasoning for Driving VLAs
 
-<!-- Paper and authors will be added upon publication -->
-<!-- > [**Neuro-Symbolic Drive: Rule-Grounded Faithful Reasoning for Driving VLAs**]()   -->
-<!-- > Authors — Institution -->
+**Xiangbo Gao**¹<sup>&#42;</sup>, **Xiukun Huang**²<sup>&#42;†</sup>, **Boyu Lu**³, **Junge Zhang**⁴, **Mengjie Mao**⁵, **Jiachen Li**⁴, **Wei Xiong**, **Zhengzhong Tu**¹
 
----
+¹ Texas A&M University · ² Carnegie Mellon University · ³ University of Maryland<br>
+⁴ University of California, Riverside · ⁵ University of Pittsburgh
+
+<sup>&#42;</sup> Equal contribution · <sup>†</sup> Project lead
+
+[![arXiv paper 2606.23938](https://img.shields.io/badge/arXiv-2606.23938-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2606.23938)&nbsp;
+[![Model inference code on GitHub](https://img.shields.io/badge/GitHub-Inference%20code-2563A6?logo=github&logoColor=white)](https://github.com/XiangboGaoBarry/Neural-Symbolic-Drive)&nbsp;
+[![Model checkpoint on Hugging Face](https://img.shields.io/badge/Hugging%20Face-Checkpoint-FFD21E?logo=huggingface&logoColor=FFD21E)](https://huggingface.co/xiangbog/Neural-Symbolic-Drive)&nbsp;
+[![Cite this paper with BibTeX](https://img.shields.io/badge/Cite-BibTeX-087E72?logo=latex&logoColor=white)](#citation)
 
 ## Overview
 
-Driving VLA models incorporating Chain-of-Thought (CoT) reasoning are attractive because they leverage pretrained VLM representations and expose intermediate decisions in natural language — yet current rationales often lack the step-by-step decision semantics needed to keep the rationale causally connected to the planned motion.
+Two repositories accompany our [Neuro-Symbolic Drive paper](https://arxiv.org/abs/2606.23938).
 
-We introduce **Neuro-Symbolic Drive**, a neuro-symbolic driving framework that supervises a driving VLA with **rule-grounded reasoning traces** extracted directly from classical rule-based planners. Our key observation is that rule-based planners are symbolic AI systems that already function as executable reasoning engines: they reason about active safety constraints, search over candidate maneuvers, and select a final trajectory.
+- **`nuplan-reason` (this repository)** generates the training examples. At each planning step in nuPlan simulation, it pairs the chosen trajectory with a **rule-grounded reasoning trace** explaining how the planner selected it.
+- **[Neural-Symbolic-Drive](https://github.com/XiangboGaoBarry/Neural-Symbolic-Drive)** provides inference and evaluation code for the driving VLA. We fine-tuned **Qwen3.5-4B** on the trace–trajectory pairs generated here so the model can predict both the reasoning and the future trajectory from driving observations.
 
-We instrument these planners in simulation to capture both the executed trajectory and the internal decision trace at each rule-evaluation step. Each trace is serialized into structured rule-grounded reasoning and paired with the trajectory to fine-tune **Qwen2.5-VL-7B** as a driving VLA. Because these traces are derived directly from the planner states that determine the action, they ensure reasoning is structurally coupled to motion generation **by construction**, rather than by post-hoc alignment.
-
-Neuro-Symbolic Drive thus converts neuro-symbolic planning logic into structured supervision, ensuring generated reasoning is behaviorally grounded rather than a post-hoc narrative.
-
-> **This repository** covers the reasoning trace extraction pipeline only. The VLA training code will be released in a separate repository (reference to be added upon acceptance).
->
-> **Status:** Work in progress. All source code will be made publicly available upon acceptance.
-
----
+The inference code loads the model checkpoint from Hugging Face using the ID [`xiangbog/Neural-Symbolic-Drive`](https://huggingface.co/xiangbog/Neural-Symbolic-Drive).
 
 ## Method
 
-<p align="center">
-  <img src="docs/method.png" width="800px" alt="Neuro-Symbolic Drive pipeline"/>
-</p>
+[![IDM, IDM-MOBIL, and PDM-Closed produce decision traces. A scenario-aware selector chooses a trace to supervise the driving VLA alongside its trajectory.](docs/method.png)](docs/NSDrive.pdf)
 
-**Pipeline overview:**
-1. **Trace extraction** — Instrument rule-based planners (PDM family) in nuPlan simulation to capture internal decision traces at each rule-evaluation step alongside the executed trajectory.
-2. **Reasoning serialization** — Convert raw planner states (active constraints, candidate maneuvers, selected action) into structured, natural-language rule-grounded reasoning chains.
-3. **VLA fine-tuning** — Pair each reasoning trace with the corresponding trajectory to fine-tune a driving VLA, ensuring the generated rationale is structurally coupled to motion by construction.
+[Open the full-resolution method figure (PDF)](docs/NSDrive.pdf)
 
----
+1. **Run the planners.** IDM models car following, IDM-MOBIL evaluates lane changes, and PDM-Closed scores candidate trajectories.
+2. **Extract the decisions.** Record the active constraints, interacting agents, and maneuver choices for each planner. For PDM-Closed, the trace also captures the scores behind the selected proposal.
+3. **Build training examples.** Select a planner trace for the scenario and pair its reasoning and trajectory with multi-view camera observations.
 
 ## Repository Structure
 
-This repository is adapted from [nuplan-devkit](https://github.com/motional/nuplan-devkit) and integrates two third-party extensions as vendored submodules:
+This repository is adapted from [nuplan-devkit](https://github.com/motional/nuplan-devkit) and integrates two third-party extensions as Git submodules.
 
 ```
-nuplan-reasoning/                  - Reasoning trace extraction (this repo)
+nuplan-reason/                     - Reasoning trace extraction (this repo)
 ├── nuplan/                        - Core nuPlan devkit (simulation, training, evaluation)
 │   ├── common/                    - Shared utilities
 │   ├── database/                  - Dataset loading and map APIs
@@ -54,8 +50,6 @@ nuplan-reasoning/                  - Reasoning trace extraction (this repo)
 ```
 
 Our contributions live primarily in `nuplan/planning/` alongside the upstream code.
-
-> **VLA training repo:** To be linked here upon acceptance.
 
 ---
 
@@ -71,9 +65,15 @@ Our contributions live primarily in `nuplan/planning/` alongside the upstream co
 
 ## Installation
 
+From the repository root, fetch the planner revisions used for trace extraction.
+
+```bash
+git submodule update --init --recursive
+```
+
 **1. Set up the nuPlan dataset**
 
-See the [nuPlan dataset setup guide](https://nuplan-devkit.readthedocs.io/en/latest/dataset_setup.html).
+Download the logs, maps, and matching camera data using the [nuPlan dataset setup guide](docs/dataset_setup.md).
 
 **2. Create and activate the conda environment**
 
@@ -97,7 +97,7 @@ pip install -e third_party/interPlan
 
 **5. Set environment variables**
 
-Add to your `~/.bashrc` or `~/.zshrc`:
+From the repository root, set the dataset, map, and output paths for your installation.
 
 ```bash
 export NUPLAN_DATA_ROOT="$HOME/nuplan/dataset"
@@ -110,29 +110,40 @@ export NUPLAN_DEVKIT_ROOT="$PWD"  # or absolute path to this repo
 
 ## Getting Started
 
-> Detailed usage instructions will be added as the pipeline stabilizes.
-
-Run a simulation with PDM-Closed to extract reasoning traces:
+To collect detailed PDM-Closed traces for one scenario, set `DB_FILE` to a nuPlan log with matching camera files under `$NUPLAN_DATA_ROOT/nuplan-v1.1/sensor_blobs`. Use log playback for camera-based training examples. PDM-Closed still proposes a trajectory at each step, while the next step starts at the recorded ego pose that matches the camera images.
 
 ```bash
-python nuplan/planning/script/run_simulation.py \
-  +simulation=closed_loop_nonreactive_agents \
-  planner=pdm_closed_planner \
-  scenario_filter=val14_split \
+DB_FILE=/path/to/log.db
+python -m nuplan.planning.script.run_simulation \
+  +simulation=open_loop_boxes \
+  planner=reasoning_pdm_closed_planner \
   scenario_builder=nuplan \
-  hydra.searchpath="[pkg://tuplan_garage.planning.script.config.common, \
-                     pkg://tuplan_garage.planning.script.config.simulation, \
-                     pkg://nuplan.planning.script.config.common, \
-                     pkg://nuplan.planning.script.experiments]"
+  "scenario_builder.db_files=[$DB_FILE]" \
+  scenario_builder.include_cameras=true \
+  scenario_filter=all_scenarios \
+  scenario_filter.limit_total_scenarios=1 \
+  'callback=[reasoning_demonstration_callback_detailed]' \
+  worker=sequential
 ```
+
+The callback writes three-camera and eight-camera JSON examples under `reasoning_demonstrations/` in the simulation output directory.
 
 ---
 
 ## Citation
 
-This project is currently under review. A citation will be provided upon paper release.
+If you use Neuro-Symbolic Drive in your work, please cite our paper.
 
-If you use the underlying frameworks, please also cite:
+```bibtex
+@article{gao2026neuro,
+  title={Neuro-Symbolic Drive: Rule-Grounded Faithful Reasoning for Driving VLAs},
+  author={Gao, Xiangbo and Huang, Xiukun and Lu, Boyu and Zhang, Junge and Mao, Mengjie and Li, Jiachen and Xiong, Wei and Tu, Zhengzhong},
+  journal={arXiv preprint arXiv:2606.23938},
+  year={2026}
+}
+```
+
+If you use the underlying frameworks, please also cite their papers.
 
 ```bibtex
 @INPROCEEDINGS{nuplan,
@@ -151,7 +162,7 @@ If you use the underlying frameworks, please also cite:
 
 @article{hallgarten2024interplan,
   title   = {Can Vehicle Motion Planning Generalize to Realistic Long-tail Scenarios?},
-  author  = {Hallgarten, Marcel and Zapatas, Julian and Stoll, Martin and Renz, Katrin and Geiger, Andreas and Zell, Andreas},
+  author  = {Hallgarten, Marcel and Zapata, Julian and Stoll, Martin and Renz, Katrin and Zell, Andreas},
   journal = {arXiv preprint arXiv:2404.07569},
   year    = {2024}
 }
@@ -161,9 +172,9 @@ If you use the underlying frameworks, please also cite:
 
 ## License
 
-This project is licensed under the **Apache License 2.0**. See [`LICENSE.txt`](LICENSE.txt) and [`NOTICE`](NOTICE) for details.
+Neuro-Symbolic Drive code and our modifications to the nuPlan devkit are licensed under the [Apache License 2.0](LICENSE.txt). The planner forks retain their own licenses. See the [pinned submodule licenses](third_party/README.md) and [third-party notices](NOTICE).
 
-This repository is adapted from [nuplan-devkit](https://github.com/motional/nuplan-devkit) (Copyright 2021 Motional), [tuplan_garage](https://github.com/autonomousvision/tuplan_garage) (Copyright 2023 Daniel Dauner et al.), and [interPlan](https://github.com/mh0797/interPlan). All are licensed under Apache 2.0. We are not affiliated with Motional.
+The nuPlan dataset is distributed separately under its [terms of use](https://www.nuscenes.org/terms-of-use).
 
 ---
 

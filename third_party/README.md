@@ -1,17 +1,10 @@
-# Third-Party Code
+# Third-party planners
 
-This directory contains vendored third-party repositories included as-is for use within nuplan-devkit.
+This project uses Git submodules to pin the planner forks used for trace extraction. Run `git submodule update --init --recursive` from the repository root to check out both revisions.
 
-## interPlan
+| Submodule | Upstream project | License at the pinned revision |
+| --- | --- | --- |
+| `tuplan_garage` provides PDM-Closed trajectory proposals and scoring | [tuPlan Garage](https://github.com/autonomousvision/tuplan_garage) | [Apache 2.0](https://github.com/zcxgi/tuplan_garage/blob/b51d5d04fac1bd4389653b9ab2ff73ea88f435a3/LICENSE) |
+| `interPlan` provides the IDM-MOBIL planner and interactive scenarios | [interPlan](https://github.com/mh0797/interPlan) | [Apache 2.0](https://github.com/zcxgi/interPlan/blob/34c73d48a9750cda6f4466055c00bf11b9e20d27/LICENSE) |
 
-- **Source**: https://github.com/mh0797/interPlan
-- **License**: Apache 2.0 (see `interPlan/LICENSE`)
-- **Included unmodified**: yes
-- **Purpose**: Provides the interPlan benchmark and planner extensions for nuPlan, including scenario modification, IDM-MOBIL planner, and evaluation metrics.
-
-## tuplan_garage
-
-- **Source**: https://github.com/autonomousvision/tuplan_garage
-- **License**: Apache 2.0 (see `tuplan_garage/LICENSE`)
-- **Included unmodified**: yes
-- **Purpose**: A framework for vehicle motion planning research on nuPlan. Provides baselines (PDM, GC-PGP, PlanCNN, Urban Driver, IDM), pre-trained planning models, and validation configurations. Winner of the 2023 nuPlan Challenge (CoRL 2023).
+Each submodule retains its own license and any file-specific notices.

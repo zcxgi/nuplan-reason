@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 import logging
 from abc import ABC
 from typing import Dict, List, Optional, Tuple, Type

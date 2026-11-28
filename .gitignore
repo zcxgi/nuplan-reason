@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 *._*
 *.aux
 .bazel
@@ -18,8 +19,8 @@ _ext
 *.log
 *.o
 *.out
-*.pdf
 *.png
+!/docs/method.png
 .project
 *.pth.tar
 *.pyc

@@ -1,3 +1,4 @@
+# Modified from the Motional nuPlan devkit by the Neuro-Symbolic Drive contributors.
 import os
 
 import setuptools
@@ -12,8 +13,8 @@ setuptools.setup(
     version='1.2.2',
     author='The nuPlan team @ Motional',
     author_email='nuscenes@motional.com',
-    description='The official devkit of the nuPlan dataset (www.nuPlan.org).',
-    url='https://github.com/motional/nuplan-devkit',
+    description='Neuro-Symbolic Drive reasoning trace extraction for the nuPlan devkit.',
+    url='https://github.com/zcxgi/nuplan-reason',
     python_requires='>=3.9',
     packages=setuptools.find_packages(script_folder, exclude=['*test', 'bazel-nuplan_devkit*', 'bazel-nuplan-devkit*']),
     package_data={'': ['*.json']},
@@ -21,8 +22,8 @@ setuptools.setup(
     classifiers=[
         'Programming Language :: Python :: 3.9',
         'Operating System :: OS Independent',
-        'License :: Free for non-commercial use',
+        'License :: OSI Approved :: Apache Software License',
     ],
     entry_points={"console_scripts": ["nuplan_cli = nuplan.cli.nuplan_cli:main"]},
-    license='apache-2.0',
+    license='Apache-2.0',
 )
