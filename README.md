@@ -10,6 +10,7 @@
 [![arXiv paper 2606.23938](https://img.shields.io/badge/arXiv-2606.23938-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2606.23938)&nbsp;
 [![Model inference code on GitHub](https://img.shields.io/badge/GitHub-Inference%20code-2563A6?logo=github&logoColor=white)](https://github.com/XiangboGaoBarry/Neural-Symbolic-Drive)&nbsp;
 [![Model checkpoint on Hugging Face](https://img.shields.io/badge/Hugging%20Face-Checkpoint-FFD21E?logo=huggingface&logoColor=FFD21E)](https://huggingface.co/xiangbog/Neural-Symbolic-Drive)&nbsp;
+[![Reasoning dataset on Hugging Face](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?logo=huggingface&logoColor=FFD21E)](https://huggingface.co/datasets/NeuroSymbolicDrive/NeuroSymbolicDrive-Reasoning)&nbsp;
 [![Cite this paper with BibTeX](https://img.shields.io/badge/Cite-BibTeX-087E72?logo=latex&logoColor=white)](#citation)
 
 ## Overview
@@ -19,7 +20,7 @@ Two repositories accompany our [Neuro-Symbolic Drive paper](https://arxiv.org/ab
 - **`nuplan-reason` (this repository)** generates the training examples. At each planning step in nuPlan simulation, it pairs the chosen trajectory with a **rule-grounded reasoning trace** explaining how the planner selected it.
 - **[Neural-Symbolic-Drive](https://github.com/XiangboGaoBarry/Neural-Symbolic-Drive)** provides inference and evaluation code for the driving VLA. We fine-tuned **Qwen3.5-4B** on the trace–trajectory pairs generated here so the model can predict both the reasoning and the future trajectory from driving observations.
 
-The inference code loads the model checkpoint from Hugging Face using the ID [`xiangbog/Neural-Symbolic-Drive`](https://huggingface.co/xiangbog/Neural-Symbolic-Drive).
+Pre-generated reasoning demonstrations from all three planners (IDM, IDM-MOBIL, and PDM-Closed; 7,654 JSON files across 3,827 nuPlan scenario exports) are published on Hugging Face at [`NeuroSymbolicDrive/NeuroSymbolicDrive-Reasoning`](https://huggingface.co/datasets/NeuroSymbolicDrive/NeuroSymbolicDrive-Reasoning). The inference code loads the model checkpoint from [`xiangbog/Neural-Symbolic-Drive`](https://huggingface.co/xiangbog/Neural-Symbolic-Drive), and the model, dataset, and paper are grouped in the [Neuro-Symbolic Drive Hugging Face collection](https://huggingface.co/collections/NeuroSymbolicDrive/neuro-symbolic-drive-6b0e226cbb0fc83536810257).
 
 ## Method
 
@@ -126,7 +127,7 @@ python -m nuplan.planning.script.run_simulation \
   worker=sequential
 ```
 
-The callback writes three-camera and eight-camera JSON examples under `reasoning_demonstrations/` in the simulation output directory.
+The callback writes three-camera and eight-camera JSON examples under `reasoning_demonstrations/` in the simulation output directory. If you prefer to use the pre-generated traces directly instead of running simulation, download them from [`NeuroSymbolicDrive/NeuroSymbolicDrive-Reasoning`](https://huggingface.co/datasets/NeuroSymbolicDrive/NeuroSymbolicDrive-Reasoning) and resolve the relative camera paths against your local nuPlan `sensor_blobs` directory as described in the dataset card.
 
 ---
 
